@@ -1,0 +1,79 @@
+<!-- markdownlint-disable-file MD041 -->
+![Fluid Data Systems](assets/banner.png)
+
+# FluidStream: Zero-JVM Distributed Stream Engine
+
+A high-throughput, zero-copy stream processing reference architecture built on **Redpanda**, **Ray**, and **Daft**—engineered to replace expensive Spark and Flink pipelines for real-time analytics and inline ML.
+
+▶ **[Watch the 60-Second Head-to-Head Benchmark: FluidStream vs. PySpark](https://www.youtube.com/watch?v=dyq0luEHVYY)**  
+▶ **[Watch the 90-Second Live Chaos Failover Demo](https://www.youtube.com/watch?v=DAKHyepB16U)**  
+
+## Architecture
+
+```mermaid
+%%{init: {'theme': 'dark', 'flowchart': { 'nodeSpacing': 18, 'rankSpacing': 32, 'wrappingWidth': 320 }, 'themeVariables': { 'lineColor': '#8b949e' }}}%%
+flowchart TD
+    A["<b>Coinbase WebSocket</b><br/>12 Pairs · L2 + Matches"] --> B["<b>Redpanda Broker</b><br/>C++ · 4 Partitions"]
+
+    B --> C1["<b>Ray Actor 1</b><br/>NumPy + IsolationForest"]
+    B --> C2["<b>Ray Actor 2</b><br/>NumPy + IsolationForest"]
+    B --> C3["<b>Ray Actor 3</b><br/>NumPy + IsolationForest"]
+    B --> C4["<b>Ray Actor 4</b><br/>NumPy + IsolationForest"]
+
+    C1 & C2 & C3 & C4 --> D[("<b>Daft Rust Writer</b><br/>Partitioned Parquet Sink")]
+
+    D --> E["<b>DuckDB + Streamlit</b><br/>Live Anomaly Dashboard"]
+
+    style A fill:#161b22,stroke:#30363d,color:#f0f6fc
+    style B fill:#161b22,stroke:#ff2a6d,color:#f0f6fc
+    style C1 fill:#161b22,stroke:#00f2fe,color:#f0f6fc
+    style C2 fill:#161b22,stroke:#00f2fe,color:#f0f6fc
+    style C3 fill:#161b22,stroke:#00f2fe,color:#f0f6fc
+    style C4 fill:#161b22,stroke:#00f2fe,color:#f0f6fc
+    style D fill:#161b22,stroke:#30363d,color:#f0f6fc
+    style E fill:#161b22,stroke:#00f2fe,color:#f0f6fc
+
+```
+
+## Key Architectural Features
+
+* **C-Level Network Ingestion (Redpanda + librdkafka):** Connects directly to Redpanda partitions via librdkafka, bypassing heavy JVM deserialization and query planners to pull raw event bytes into RAM at sub-millisecond latency.
+* **Stateful Distributed Orchestration (Ray):** Spawns a pool of isolated `@ray.remote` worker actors across compute nodes, decoupling network consumption and inline ML scoring from the main driver thread with automatic offset-checkpoint fault recovery.
+* **Zero-Copy Columnar Storage (Daft + Apache Arrow):** Evaluates price velocity and volume ratios through scikit-learn IsolationForest models in memory, then uses Daft's Rust execution engine to write partitioned Parquet blocks in parallel.
+* **Sub-10ms Analytical Telemetry (DuckDB + Streamlit):** Queries partitioned Parquet storage directly via DuckDB to power a live anomaly dashboard without a separate OLAP database.
+
+## Repository Structure
+
+* `src/fetch_feed.py` — Asynchronous WebSocket client streaming live order book and trade ticks into Redpanda across 12 markets.
+* `src/fluid_stream.py` — Distributed Ray actor pool running inline IsolationForest anomaly detection and Daft Parquet writes.
+* `src/dashboard.py` — Real-time DuckDB and Streamlit telemetry dashboard highlighting the top 4 most anomalous seconds inside the rolling 30-second window (with dot size scaled by total anomaly volume).
+* `benchmarks/load_test.py` — Synthetic high-throughput load generator for reproducible multi-core stress testing.
+* `benchmarks/pyspark_baseline.py` — Idiomatic PySpark Structured Streaming baseline (`mapInPandas` + Apache Arrow) executing the identical inline IsolationForest workload for head-to-head throughput, latency, and RSS memory benchmarking.
+* `examples/iceberg_rest_sink.py` — Reference production sink demonstrating zero-JVM atomic commits and Redpanda offset watermark recovery against an open Apache Iceberg REST Catalog.
+
+## Quickstart
+
+Ensure Docker (for Redpanda) and `uv` are installed, then launch the pipeline across three terminal panes:
+
+```bash
+
+# 1. Clone and sync dependencies
+git clone https://github.com/noah-garner/fluid-stream.git && cd fluid-stream
+uv sync
+
+# 2. Start Redpanda (pre-configured with 4 default partitions)
+docker compose up -d --wait
+
+# 3. Run the ingestion feed, distributed Ray workers, and live dashboard
+uv run src/fetch_feed.py
+uv run src/fluid_stream.py
+uv run streamlit run src/dashboard.py
+```
+
+Once running, inspect the `liquidity_transactions` topic in the [Redpanda Console](http://localhost:8080/topics/liquidity_transactions) or open the [live ML anomaly dashboard](http://localhost:8501).
+
+## Consulting & Advisory
+
+I help high-growth engineering teams offload expensive, serialization-bound Spark, Flink, and Databricks streaming pipelines onto lean Python-and-Rust engines that sink directly into your existing Apache Iceberg or Delta lakehouse—slashing compute costs without touching your batch warehouse.
+
+* **Get in Touch:** Connect with me on [LinkedIn](https://www.linkedin.com/in/noah-douglas-garner/) or schedule a brief [Technical Exploration Call](https://calendly.com/fluid-data-systems/technical-exploration-call) to walk through your architecture.
