@@ -1,5 +1,5 @@
 """
-TARGET_RATE=120000 uv run benchmarks/load_test.py
+TARGET_RATE=500000 uv run benchmarks/load_test.py
 
 Synthetic High-Throughput Load Generator: Streams bursty multi-pair order book
 and trade events into Redpanda at configurable target rates for multi-core stress testing.
@@ -24,7 +24,7 @@ PAIRS = {
 }
 PAIR_KEYS = [(p, p.encode("utf-8")) for p in PAIRS]
 
-def run_benchmark():
+def load_test():
     producer = Producer({
         "bootstrap.servers": REDPANDA_BROKER,
         "queue.buffering.max.messages": 2000000,
@@ -84,4 +84,4 @@ def run_benchmark():
         producer.flush()
 
 if __name__ == "__main__":
-    run_benchmark()
+    load_test()

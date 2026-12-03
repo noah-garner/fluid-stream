@@ -143,16 +143,16 @@ class FluidStreamConsumer:
             pdf = pd.DataFrame(batch_records)
             pdf_scored = self.scorer.score_dataframe(pdf)
 
-            df_gold = daft.from_pandas(pdf_scored).select(
+            ddf = daft.from_pandas(pdf_scored).select(
                 "product_id", "price", "size", "volume_24h", "sequence", "side", "anomaly_score", "_ingested_at"
             )
 
-            df_gold.write_parquet(self.sink_path, partition_cols=["product_id"])
+            ddf.write_parquet(self.sink_path, partition_cols=["product_id"])
             elapsed_ms = (time.perf_counter() - t0) * 1000.0
             eps = len(pdf_scored) / (elapsed_ms / 1000.0)
             rss_mb = total_fluid_rss_mb()
             print(
-                f"Fluid Stream | Rows: {len(pdf_scored):<5} | "
+                f"FluidStream  | Rows: {len(pdf_scored):<5} | "
                 f"Latency: {elapsed_ms:6.1f} ms | Throughput: {eps:8,.0f} ev/s | RSS RAM: {rss_mb:6.0f} MB",
                 flush=True,
             )

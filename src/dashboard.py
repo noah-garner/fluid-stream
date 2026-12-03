@@ -12,7 +12,7 @@ import time
 import altair as alt
 
 str_lit.set_page_config(
-    page_title="Fluid: Zero-JVM Distributed Stream Engine",
+    page_title="FluidStream: Zero-JVM Distributed Stream Engine",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
@@ -26,7 +26,7 @@ str_lit.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
-str_lit.title("Fluid: Zero-JVM Distributed Stream Engine")
+str_lit.title("FluidStream: Zero-JVM Distributed Stream Engine")
 
 base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sink_dir = os.path.join(base_dir, "data", "tables", "stream_sink")

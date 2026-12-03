@@ -5,7 +5,7 @@
 
 A high-throughput, zero-copy stream processing reference architecture built on **Redpanda**, **Ray**, and **Daft**—engineered to replace expensive Spark and Flink pipelines for real-time analytics and inline ML.
 
-▶ **[Watch the 60-Second Head-to-Head Benchmark: FluidStream vs. PySpark](https://www.youtube.com/watch?v=dyq0luEHVYY)**  
+▶ **[Watch the 60-Second Head-to-Head Benchmark: FluidStream vs. PySpark](https://www.youtube.com/watch?v=mBJBP8iWN6w)**  
 ▶ **[Watch the 90-Second Live Chaos Failover Demo](https://www.youtube.com/watch?v=DAKHyepB16U)**  
 
 ## Architecture
@@ -49,6 +49,7 @@ flowchart TD
 * `src/dashboard.py` — Real-time DuckDB and Streamlit telemetry dashboard highlighting the top 4 most anomalous seconds inside the rolling 30-second window (with dot size scaled by total anomaly volume).
 * `benchmarks/load_test.py` — Synthetic high-throughput load generator for reproducible multi-core stress testing.
 * `benchmarks/pyspark_baseline.py` — Idiomatic PySpark Structured Streaming baseline (`mapInPandas` + Apache Arrow) executing the identical inline IsolationForest workload for head-to-head throughput, latency, and RSS memory benchmarking.
+* `benchmarks/heavy_ml_benchmark.py` — Side-by-side 1,000,000+ events/sec stateful 64-feature ML ensemble benchmark (`IsolationForest` + `MLPRegressor`) comparing FluidStream (`--engine fluid`) against PySpark Structured Streaming (`--engine spark`) with live DuckDB/Streamlit telemetry.
 * `examples/iceberg_rest_sink.py` — Reference production sink demonstrating zero-JVM atomic commits and Redpanda offset watermark recovery against an open Apache Iceberg REST Catalog.
 
 ## Quickstart
