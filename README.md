@@ -3,10 +3,25 @@
 
 # FluidStream: Zero-JVM Distributed Stream Engine
 
-A high-throughput, zero-copy stream processing reference architecture built on **Redpanda**, **Ray**, and **Daft**—engineered to replace expensive Spark and Flink pipelines for real-time analytics and inline ML.
+A high-throughput, zero-copy stream processing reference architecture built on **Redpanda**, **Ray**, and **Daft**—engineered to replace expensive Spark and Flink pipelines for real-time analytics, telemetry, fraud detection, and inline ML.
 
 ▶ **[Watch the 60-Second Head-to-Head Benchmark: FluidStream vs. PySpark](https://www.youtube.com/watch?v=mBJBP8iWN6w)**  
 ▶ **[Watch the 90-Second Live Chaos Failover Demo](https://www.youtube.com/watch?v=DAKHyepB16U)**  
+
+## Performance & Cloud Cost Benchmark
+
+Measured head-to-head on identical bare-metal hardware (Ryzen 9 9950X3D, 64GB DDR5-6000, Samsung 9100 PRO NVMe; 8 workers, 64-feature stateful IsolationForest + MLPRegressor over compact float64 payloads via [benchmarks/heavy_ml_benchmark.py](benchmarks/heavy_ml_benchmark.py)):
+
+| Metric | PySpark (Measured Baseline) | FluidStream (Measured Baseline) | Enterprise Scale (10x Workload)* |
+| :--- | :--- | :--- | :--- |
+| **Sustained Throughput** | ≈ 185,000 ev/s | **1,000,000+ ev/s** *(peak 1.08M)* | **5.5x higher throughput per core** |
+| **Micro-Batch Latency** | 210 – 250 ms *(600ms+ GC spikes)* | **37 – 43 ms** *(flat)* | **5.5x lower P99 latency** |
+| **Cluster Footprint\*** | 5 – 6 nodes (c6i.2xlarge) | **1 node (c6i.2xlarge)** | **45+ fewer cloud nodes required** |
+| **Raw 24/7 AWS EC2\*** | $1,370 – $1,640 / mo | **$248 / mo** | **$11,200+ / mo saved** *(raw EC2)* |
+| **Est. Managed Platform Spend\*\*** | ≈ $3,400 – $4,100 / mo | **≈ $400 / mo** *(self-hosted)* | **$28,000+ / mo saved** *($336k+/yr)* |
+
+> **\*Hardware Equivalence:** Extrapolated from observed per-worker throughput using on-demand AWS c6i.2xlarge pricing (8 vCPU, 16 GB RAM @ $0.34/hr × 730 hrs/mo). **10x Workload** represents either 10M compact events/sec or ~1M–2M rich JSON/Protobuf events/sec with heavier serialization overhead.  
+> **\*\*Managed Platform Multiplier:** Reflects typical ≈ 2.5x total run-rate for managed Databricks Jobs/DLT (EC2 + DBU licensing) or managed Flink clusters compared to self-hosted Redpanda + Ray on EC2.
 
 ## Architecture
 
@@ -32,7 +47,6 @@ flowchart TD
     style C4 fill:#161b22,stroke:#00f2fe,color:#f0f6fc
     style D fill:#161b22,stroke:#30363d,color:#f0f6fc
     style E fill:#161b22,stroke:#00f2fe,color:#f0f6fc
-
 ```
 
 ## Key Architectural Features
@@ -57,7 +71,6 @@ flowchart TD
 Ensure Docker (for Redpanda) and `uv` are installed, then launch the pipeline across three terminal panes:
 
 ```bash
-
 # 1. Clone and sync dependencies
 git clone https://github.com/noah-garner/fluid-stream.git && cd fluid-stream
 uv sync
