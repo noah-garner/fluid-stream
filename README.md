@@ -88,6 +88,6 @@ Once running, inspect the `liquidity_transactions` topic in the [Redpanda Consol
 
 ## Consulting & Advisory
 
-I help high-growth engineering teams offload expensive, serialization-bound Spark, Flink, and Databricks streaming pipelines onto lean Python-and-Rust engines that sink directly into your existing Apache Iceberg or Delta lakehouse—slashing compute costs without touching your batch warehouse.
+I help high-growth engineering teams offload expensive, serialization-bound Spark, Flink, and Databricks streaming pipelines onto lean Python-and-Rust engines that sink directly into your existing Apache Iceberg or Delta lakehouse, slashing compute costs without touching your batch warehouse.
 
 * **Get in Touch:** Connect with me on [LinkedIn](https://www.linkedin.com/in/noah-douglas-garner/) or schedule a brief [Technical Exploration Call](https://calendly.com/fluid-data-systems/technical-exploration-call) to walk through your architecture.
