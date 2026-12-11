@@ -3,7 +3,7 @@
 
 # FluidStream: Zero-JVM Distributed Stream Engine
 
-A high-throughput, zero-copy stream processing reference architecture built on **Redpanda**, **Ray**, and **Daft**—engineered to replace expensive Spark and Flink pipelines for real-time analytics, telemetry, fraud detection, and inline ML.
+A high-throughput, zero-copy stream processing reference architecture built on Redpanda, Ray, and Daft. Engineered to replace expensive Spark and Flink pipelines for real-time analytics, telemetry, fraud detection, and inline ML.
 
 ▶ **[Watch the 60-Second Head-to-Head Benchmark: FluidStream vs. PySpark](https://www.youtube.com/watch?v=mBJBP8iWN6w)**  
 ▶ **[Watch the 90-Second Live Chaos Failover Demo](https://www.youtube.com/watch?v=DAKHyepB16U)**  
